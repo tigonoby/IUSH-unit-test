@@ -6,13 +6,53 @@ import { esPlacaValida } from '../src/validaciones';
  */
 describe('RN-07 esPlacaValida', () => {
   it('esPlacaValida_conFormatoEstandar_debeRetornarTrue', () => {
-    // Arrange: preparar los datos de entrada
+    // Arrange
     const placa = 'WPX482';
 
-    // Act: ejecutar la unidad bajo prueba
+    // Act
     const resultado = esPlacaValida(placa);
 
-    // Assert: verificar el resultado contra la especificación
+    // Assert
     expect(resultado).toBe(true);
+  });
+
+  it('esPlacaValida_conGuionMinusculasYEspacios_debeRetornarTrue', () => {
+    const placa = ' abc-123 ';
+
+    const resultado = esPlacaValida(placa);
+
+    expect(resultado).toBe(true);
+  });
+
+  it('esPlacaValida_conFormatoInvalido_debeRetornarFalse', () => {
+    const placa = 'AB1234';
+
+    const resultado = esPlacaValida(placa);
+
+    expect(resultado).toBe(false);
+  });
+
+  it('esPlacaValida_conSoloDosLetras_debeRetornarFalse', () => {
+    const placa = 'AB123';
+
+    const resultado = esPlacaValida(placa);
+
+    expect(resultado).toBe(false);
+  });
+
+  it('esPlacaValida_conSoloDosDigitos_debeRetornarFalse', () => {
+    const placa = 'ABC12';
+
+    const resultado = esPlacaValida(placa);
+
+    expect(resultado).toBe(false);
+  });
+
+  it('esPlacaValida_conLetraEnLugarDeDigito_debeRetornarFalse', () => {
+    const placa = 'ABC12A';
+
+    const resultado = esPlacaValida(placa);
+
+    expect(resultado).toBe(false);
   });
 });
