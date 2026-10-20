@@ -1,0 +1,22 @@
+Salida de npm run test:coverage — 2026-10-14
+
+PASS tests/bottom-up/notificacion.test.ts (6.727 s)
+FAIL tests/top-down/monitorRuta.nivel2.test.ts (6.845 s)
+  ● Top-down N2 - MonitorRuta + NotificadorAcudientes real › monitorear_debeEnviarSMSConLosMinutosCalculadosPorEtaYNoOtros
+FAIL tests/top-down/monitorRuta.nivel1.test.ts (11.356 s)
+  ● Top-down N1 - MonitorRuta con todos los colaboradores como stubs › RN-18 conversión de unidades y ETA › monitorear_conVelocidadEnMetrosPorSegundo_debeConvertirlaAKmhAntesDeCalcularETA
+  ● Top-down N1 - MonitorRuta con todos los colaboradores como stubs › RN-20 retraso y alerta › monitorear_conBusQueLlegaAntesDeLaHoraProgramada_debeReportarRetrasoCeroYAlertaNinguna
+PASS tests/bottom-up/calculoLlegada.test.ts (11.889 s)
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |   95.04 |    84.84 |     100 |   94.94 |                   
+ alertas.ts      |   86.66 |       60 |     100 |   86.66 | 34,37             
+ eta.ts          |   89.47 |    77.77 |     100 |   89.47 | 24,27             
+ geo.ts          |     100 |      100 |     100 |     100 |                   
+ monitorRuta.ts  |     100 |      100 |     100 |     100 |                   
+ notificador.ts  |     100 |      100 |     100 |     100 |                   
+ validaciones.ts |   88.88 |    88.88 |     100 |   88.88 | 13                
+-----------------|---------|----------|---------|---------|-------------------
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       3 failed, 21 passed, 24 total

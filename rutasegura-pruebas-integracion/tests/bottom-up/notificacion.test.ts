@@ -25,7 +25,41 @@ describe('Bottom-up - eta + notificador mediante driver', () => {
     );
   });
 
-  it.todo('driverNotificacion_conTraficoQueSubeElETAPorEncimaDe10_noDebeEnviarSMS');
-  it.todo('driverNotificacion_conBusDetenido_debePasarNullAlNotificadorYNoEnviarSMS');
-  it.todo('driverNotificacion_conUnTelefonoQueFalla_debeContarSoloLosExitosos');
+  it('driverNotificacion_conTraficoQueSubeElETAPorEncimaDe10_noDebeEnviarSMS', async () => {
+    // Arrange: 5 km a 40 km/h = 7.5 min × 1.5 = 11.25 -> 12 minutos, por encima del umbral de 10
+    const mensajeria = new MensajeriaStub();
+
+    // Act
+    const r = await driverNotificacion(mensajeria, PLACA, 40, 5, 1.5, ACUDIENTES);
+
+    // Assert
+    expect(r.minutosEstimados).toBe(12);
+    expect(r.smsEnviados).toBe(0);
+    expect(mensajeria.enviados).toEqual([]);
+  });
+
+  it('driverNotificacion_conBusDetenido_debePasarNullAlNotificadorYNoEnviarSMS', async () => {
+    // Arrange
+    const mensajeria = new MensajeriaStub();
+
+    // Act
+    const r = await driverNotificacion(mensajeria, PLACA, 0, 5, 1.0, ACUDIENTES);
+
+    // Assert: eta entrega null y el notificador lo interpreta como "no notificar"
+    expect(r.minutosEstimados).toBeNull();
+    expect(r.smsEnviados).toBe(0);
+    expect(mensajeria.enviados).toEqual([]);
+  });
+
+  it('driverNotificacion_conUnTelefonoQueFalla_debeContarSoloLosExitosos', async () => {
+    // Arrange: el SMS a Luisa falla; Carlos tiene las notificaciones apagadas
+    const mensajeria = new MensajeriaStub().fallarPara('3001112233');
+
+    // Act
+    const r = await driverNotificacion(mensajeria, PLACA, 40, 5, 1.0, ACUDIENTES);
+
+    // Assert: el fallo de uno no detiene el envío a los demás
+    expect(r.smsEnviados).toBe(1);
+    expect(mensajeria.enviados.map((e) => e.telefono)).toEqual(['3007778899']);
+  });
 });
