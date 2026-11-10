@@ -1,0 +1,31 @@
+
+═════════════════════════════════════════════════════════════════════════════
+  RutaSegura · Resultado de la prueba: PUNTO-QUIEBRE
+═════════════════════════════════════════════════════════════════════════════
+  Duración total:          410 s
+  VUs máximos:             123
+  Peticiones HTTP:         36538  (89.1 req/s)
+  Iteraciones (+monitor):  8564
+  Tasa de error HTTP:      1.19 %
+  Checks exitosos:         98.82 %
+  Incidentes creados:      1639
+
+  Tiempos de respuesta        p50       p90       p95       p99       máx
+  ─────────────────────────────────────────────────────────────────────────
+  TODOS (viajeros)           90 ms    982 ms   2001 ms   2121 ms   2240 ms
+  flujo (con pausas)        541 ms   2432 ms   3584 ms   4523 ms   6251 ms
+
+  Estado del servidor (muestreado por el monitor)
+  ─────────────────────────────────────────────────────────────────────────
+  Memoria RSS (MB):        último 137  (mín 63, máx 137)
+  Heap usado (MB):         último 70  (mín 6, máx 75)
+  Cola del pool BD:        último 93  (mín 0, máx 98)
+  Timeouts del pool:       último 217  (mín 0, máx 217)
+  Lag event loop p99 (ms): último 34.8  (mín 0, máx 56.3)
+  Entradas en caché:       último 1226  (mín 0, máx 1226)
+
+  Umbrales (SLO)
+  ─────────────────────────────────────────────────────────────────────────
+  ✔ CUMPLE     http_req_failed{scenario:viajeros}  rate<0.05
+  ✘ NO CUMPLE  http_req_duration{scenario:viajeros}  p(95)<2000
+═════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,46 @@
+
+═════════════════════════════════════════════════════════════════════════════
+  RutaSegura · Resultado de la prueba: HUMO
+═════════════════════════════════════════════════════════════════════════════
+  Duración total:          30 s
+  VUs máximos:             3
+  Peticiones HTTP:         72  (2.4 req/s)
+  Iteraciones (+monitor):  16
+  Tasa de error HTTP:      0.00 %
+  Checks exitosos:         100.00 %
+  Incidentes creados:      10
+
+  Tiempos de respuesta        p50       p90       p95       p99       máx
+  ─────────────────────────────────────────────────────────────────────────
+  TODOS (viajeros)           96 ms    194 ms    306 ms    723 ms   1239 ms
+  login                      31 ms     39 ms     40 ms     40 ms     40 ms
+  buscar_rutas                1 ms     80 ms     87 ms     93 ms     95 ms
+  detalle_ruta                1 ms      5 ms     16 ms     26 ms     28 ms
+  incidentes_ruta           109 ms    157 ms    171 ms    182 ms    185 ms
+  eta                       258 ms    478 ms    858 ms   1162 ms   1239 ms
+  reportar_incidente        156 ms    177 ms    182 ms    186 ms    187 ms
+  estadisticas               95 ms    110 ms    133 ms    150 ms    155 ms
+  flujo (con pausas)       1662 ms   1936 ms   2289 ms   2571 ms   2642 ms
+
+  Estado del servidor (muestreado por el monitor)
+  ─────────────────────────────────────────────────────────────────────────
+  Memoria RSS (MB):        último 65  (mín 64, máx 65)
+  Heap usado (MB):         último 7  (mín 6, máx 7)
+  Cola del pool BD:        último 0  (mín 0, máx 0)
+  Timeouts del pool:       último 0  (mín 0, máx 0)
+  Lag event loop p99 (ms): último 74.9  (mín 10.8, máx 81.2)
+  Entradas en caché:       último 10  (mín 1, máx 10)
+
+  Umbrales (SLO)
+  ─────────────────────────────────────────────────────────────────────────
+  ✔ CUMPLE     checks{scenario:viajeros}  rate==1
+  ✔ CUMPLE     http_req_duration{endpoint:buscar_rutas}  p(95)<300
+  ✔ CUMPLE     http_req_duration{endpoint:detalle_ruta}  p(95)<200
+  ✔ CUMPLE     http_req_duration{endpoint:estadisticas}  p(95)<1500
+  ✔ CUMPLE     http_req_duration{endpoint:eta}  p(95)<1000
+  ✔ CUMPLE     http_req_duration{endpoint:incidentes_ruta}  p(95)<500
+  ✔ CUMPLE     http_req_duration{endpoint:login}  p(95)<1000
+  ✔ CUMPLE     http_req_duration{endpoint:reportar_incidente}  p(95)<800
+  ✔ CUMPLE     http_req_duration{scenario:viajeros}  p(95)<1500
+  ✔ CUMPLE     http_req_failed{scenario:viajeros}  rate==0
+═════════════════════════════════════════════════════════════════════════════

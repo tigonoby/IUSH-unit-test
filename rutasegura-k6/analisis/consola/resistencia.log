@@ -1,0 +1,65 @@
+ Container rutasegura-api Running 
+ Container rutasegura-api Waiting 
+ Container rutasegura-api Healthy 
+ Container rutasegura-k6-k6-run-274a39d0e96f Creating 
+ Container rutasegura-k6-k6-run-274a39d0e96f Created 
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: k6/04-resistencia.js
+ web dashboard: http://127.0.0.1:5665
+        output: json (resultados/resistencia-raw.json)
+     scenarios: (100.00%) 2 scenarios, 32 max VUs, 10m30s max duration (incl. graceful stop):
+              * monitor: 0.20 iterations/s for 10m0s (maxVUs: 1-2, exec: monitorServidor, gracefulStop: 30s)
+              * viajeros: 30 looping VUs for 10m0s (gracefulStop: 30s)
+time="2026-11-04T04:32:50Z" level=info msg="Configuración del servidor: {\"puerto\":3000,\"poolSize\":5,\"poolTimeoutMs\":2000,\"loginIteraciones\":100000,\"fugaMemoria\":true,\"cacheEstadisticas\":false,\"tasaFallaExterna\":0.02}" source=console
+time="2026-11-04T04:42:55Z" level=info msg="Memoria RSS: 64 MB -> 309 MB | Cola máx. pool: 3 | Timeouts pool: 0 | Lag event loop p99: 21.3 ms | Incidentes: 5000 -> 6003" source=console
+═════════════════════════════════════════════════════════════════════════════
+  RutaSegura · Resultado de la prueba: RESISTENCIA
+═════════════════════════════════════════════════════════════════════════════
+  Duración total:          605 s
+  VUs máximos:             31
+  Peticiones HTTP:         21853  (36.1 req/s)
+  Iteraciones (+monitor):  5232
+  Tasa de error HTTP:      0.44 %
+  Checks exitosos:         99.70 %
+  Incidentes creados:      1003
+  Tiempos de respuesta        p50       p90       p95       p99       máx
+  ─────────────────────────────────────────────────────────────────────────
+  TODOS (viajeros)           87 ms    292 ms    363 ms   1608 ms   1999 ms
+  login                     375 ms    655 ms    688 ms    713 ms    719 ms
+  buscar_rutas                1 ms      1 ms      1 ms     29 ms    127 ms
+  detalle_ruta                1 ms      1 ms      1 ms     23 ms    107 ms
+  incidentes_ruta           121 ms    154 ms    158 ms    164 ms    262 ms
+  eta                       265 ms    398 ms   1543 ms   1915 ms   1999 ms
+  reportar_incidente        152 ms    192 ms    197 ms    200 ms    268 ms
+  estadisticas               36 ms    101 ms    110 ms    125 ms    141 ms
+  flujo (con pausas)       1949 ms   2576 ms   3133 ms   3801 ms   4242 ms
+  Estado del servidor (muestreado por el monitor)
+  ─────────────────────────────────────────────────────────────────────────
+  Memoria RSS (MB):        último 309  (mín 64, máx 309)
+  Heap usado (MB):         último 243  (mín 6, máx 243)
+  Cola del pool BD:        último 0  (mín 0, máx 0)
+  Timeouts del pool:       último 0  (mín 0, máx 0)
+  Lag event loop p99 (ms): último 22.1  (mín 0, máx 65)
+  Entradas en caché:       último 4789  (mín 0, máx 4789)
+  Umbrales (SLO)
+  ─────────────────────────────────────────────────────────────────────────
+  ✔ CUMPLE     checks{scenario:viajeros}  rate>0.99
+  ✔ CUMPLE     http_req_duration{endpoint:buscar_rutas}  p(95)<300
+  ✔ CUMPLE     http_req_duration{endpoint:detalle_ruta}  p(95)<200
+  ✔ CUMPLE     http_req_duration{endpoint:estadisticas}  p(95)<1500
+  ✔ CUMPLE     http_req_duration{endpoint:incidentes_ruta}  p(95)<500
+  ✔ CUMPLE     http_req_duration{endpoint:login}  p(95)<1000
+  ✔ CUMPLE     http_req_duration{endpoint:reportar_incidente}  p(95)<800
+  ✔ CUMPLE     http_req_duration{scenario:viajeros}  p(95)<800
+  ✔ CUMPLE     http_req_failed{scenario:viajeros}  rate<0.01
+  ✘ NO CUMPLE  http_req_duration{endpoint:eta}  p(95)<1000
+  ✘ NO CUMPLE  http_req_duration{scenario:viajeros}  p(99)<1500
+  ✘ NO CUMPLE  servidor_heap_mb  value<150
+═════════════════════════════════════════════════════════════════════════════
+time="2026-11-04T04:42:55Z" level=error msg="thresholds on metrics 'http_req_duration{endpoint:eta}, http_req_duration{scenario:viajeros}, servidor_heap_mb' have been crossed"
+codigo de salida k6: 99 | reinicios de la API: 0

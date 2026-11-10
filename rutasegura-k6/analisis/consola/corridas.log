@@ -1,0 +1,11 @@
+2026-11-04T03:59:13Z -> 2026-11-04T04:04:01Z | carga |  | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/carga-2026-11-04T04-03-59.txt
+2026-11-04T04:09:00Z -> 2026-11-04T04:19:17Z | estres |  | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/estres-2026-11-04T04-19-16.txt
+2026-11-04T04:25:01Z -> 2026-11-04T04:29:44Z | picos |  | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/picos-2026-11-04T04-29-43.txt
+2026-11-04T04:32:38Z -> 2026-11-04T04:42:57Z | resistencia |  | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/resistencia-2026-11-04T04-42-55.txt
+2026-11-04T04:43:40Z -> 2026-11-04T04:53:57Z | resistencia-corregida | FUGA_MEMORIA=false | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/resistencia-2026-11-04T04-53-55.txt
+2026-11-04T04:55:24Z -> 2026-11-04T05:02:28Z | punto-quiebre |  | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/punto-quiebre-2026-11-04T05-02-26.txt
+INCIDENTE 2026-11-04T05:10:45Z: estres-optimizada interrumpida hacia el segundo 442 por cierre de la sesion de Windows (0xC000026B) y caida de Docker. Corrida descartada y repetida.
+2026-11-04T12:47:08Z -> 2026-11-04T12:57:29Z | estres-optimizada | POOL_SIZE=20 FUGA_MEMORIA=false CACHE_ESTADISTICAS=true | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/estres-2026-11-04T12-57-25.txt
+2026-11-04T12:59:47Z -> 2026-11-04T13:03:08Z | reto-sin-cache | CACHE_ESTADISTICAS=false | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/reto-2026-11-04T13-03-04.txt
+2026-11-04T13:03:55Z -> 2026-11-04T13:07:17Z | reto-con-cache | CACHE_ESTADISTICAS=true | codigo de salida k6: 99 | reinicios de la API: 0 | resultados/reto-2026-11-04T13-07-12.txt
+TERMINADO 2026-11-04T13:07:22Z

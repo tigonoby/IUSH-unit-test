@@ -1,0 +1,64 @@
+ Container rutasegura-api Running 
+ Container rutasegura-api Waiting 
+ Container rutasegura-api Healthy 
+ Container rutasegura-k6-k6-run-bdfcb3f861ba Creating 
+ Container rutasegura-k6-k6-run-bdfcb3f861ba Created 
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: k6/01-carga.js
+ web dashboard: http://127.0.0.1:5665
+        output: json (resultados/carga-raw.json)
+     scenarios: (100.00%) 2 scenarios, 22 max VUs, 5m0s max duration (incl. graceful stop):
+              * monitor: 0.20 iterations/s for 4m30s (maxVUs: 1-2, exec: monitorServidor, gracefulStop: 30s)
+              * viajeros: Up to 20 looping VUs for 4m30s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-11-04T03:59:25Z" level=info msg="Configuración del servidor: {\"poolSize\":5,\"poolTimeoutMs\":2000,\"loginIteraciones\":100000,\"fugaMemoria\":true,\"cacheEstadisticas\":false,\"tasaFallaExterna\":0.02,\"puerto\":3000}" source=console
+time="2026-11-04T04:03:59Z" level=info msg="Memoria RSS: 64 MB -> 94 MB | Cola máx. pool: 3 | Timeouts pool: 0 | Lag event loop p99: 1.6 ms | Incidentes: 5000 -> 5289" source=console
+═════════════════════════════════════════════════════════════════════════════
+  RutaSegura · Resultado de la prueba: CARGA
+═════════════════════════════════════════════════════════════════════════════
+  Duración total:          274 s
+  VUs máximos:             21
+  Peticiones HTTP:         5488  (20.0 req/s)
+  Iteraciones (+monitor):  1322
+  Tasa de error HTTP:      0.53 %
+  Checks exitosos:         99.64 %
+  Incidentes creados:      289
+  Tiempos de respuesta        p50       p90       p95       p99       máx
+  ─────────────────────────────────────────────────────────────────────────
+  TODOS (viajeros)           89 ms    292 ms    366 ms   1624 ms   1999 ms
+  login                      24 ms     29 ms     29 ms     30 ms     30 ms
+  buscar_rutas                1 ms      1 ms      1 ms     20 ms    105 ms
+  detalle_ruta                1 ms      1 ms      1 ms     24 ms     93 ms
+  incidentes_ruta           122 ms    153 ms    157 ms    161 ms    246 ms
+  eta                       270 ms    401 ms   1574 ms   1945 ms   1999 ms
+  reportar_incidente        154 ms    190 ms    196 ms    202 ms    236 ms
+  estadisticas               85 ms    106 ms    109 ms    129 ms    142 ms
+  flujo (con pausas)       1957 ms   2606 ms   3225 ms   3950 ms   4242 ms
+  Estado del servidor (muestreado por el monitor)
+  ─────────────────────────────────────────────────────────────────────────
+  Memoria RSS (MB):        último 94  (mín 62, máx 94)
+  Heap usado (MB):         último 34  (mín 6, máx 34)
+  Cola del pool BD:        último 0  (mín 0, máx 0)
+  Timeouts del pool:       último 0  (mín 0, máx 0)
+  Lag event loop p99 (ms): último 1.6  (mín 0, máx 23.2)
+  Entradas en caché:       último 546  (mín 0, máx 546)
+  Umbrales (SLO)
+  ─────────────────────────────────────────────────────────────────────────
+  ✔ CUMPLE     checks{scenario:viajeros}  rate>0.99
+  ✔ CUMPLE     http_req_duration{endpoint:buscar_rutas}  p(95)<300
+  ✔ CUMPLE     http_req_duration{endpoint:detalle_ruta}  p(95)<200
+  ✔ CUMPLE     http_req_duration{endpoint:estadisticas}  p(95)<1500
+  ✔ CUMPLE     http_req_duration{endpoint:incidentes_ruta}  p(95)<500
+  ✔ CUMPLE     http_req_duration{endpoint:login}  p(95)<1000
+  ✔ CUMPLE     http_req_duration{endpoint:reportar_incidente}  p(95)<800
+  ✔ CUMPLE     http_req_duration{scenario:viajeros}  p(95)<800
+  ✔ CUMPLE     http_req_failed{scenario:viajeros}  rate<0.01
+  ✘ NO CUMPLE  http_req_duration{endpoint:eta}  p(95)<1000
+  ✘ NO CUMPLE  http_req_duration{scenario:viajeros}  p(99)<1500
+═════════════════════════════════════════════════════════════════════════════
+time="2026-11-04T04:03:59Z" level=error msg="thresholds on metrics 'http_req_duration{endpoint:eta}, http_req_duration{scenario:viajeros}' have been crossed"
+codigo de salida k6: 99 | reinicios de la API: 0

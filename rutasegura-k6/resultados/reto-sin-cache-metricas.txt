@@ -1,0 +1,1 @@
+{"segundo":175,"real":175,"metricas":{"peticionesAtendidas":5673,"memoriaMB":{"rss":95,"heapUsado":33,"externa":2},"eventLoopLagMs":{"p50":0.6,"p99":45.4,"max":321},"poolBD":{"tamano":5,"enUso":1,"enCola":0,"maxColaObservada":2,"timeoutsAcumulados":0},"entradasCacheBusqueda":456,"totalIncidentes":5198}}

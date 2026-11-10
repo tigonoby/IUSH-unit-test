@@ -1,0 +1,64 @@
+ Container rutasegura-api Running 
+ Container rutasegura-api Waiting 
+ Container rutasegura-api Healthy 
+ Container rutasegura-k6-k6-run-182ff3b59d31 Creating 
+ Container rutasegura-k6-k6-run-182ff3b59d31 Created 
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: k6/02-estres.js
+ web dashboard: http://127.0.0.1:5665
+        output: json (resultados/estres-raw.json)
+     scenarios: (100.00%) 2 scenarios, 152 max VUs, 10m30s max duration (incl. graceful stop):
+              * monitor: 0.20 iterations/s for 10m0s (maxVUs: 1-2, exec: monitorServidor, gracefulStop: 30s)
+              * viajeros: Up to 150 looping VUs for 10m0s over 10 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-11-04T04:09:12Z" level=info msg="Configuración del servidor: {\"loginIteraciones\":100000,\"fugaMemoria\":true,\"cacheEstadisticas\":false,\"tasaFallaExterna\":0.02,\"puerto\":3000,\"poolSize\":5,\"poolTimeoutMs\":2000}" source=console
+time="2026-11-04T04:19:15Z" level=info msg="Memoria RSS: 63 MB -> 135 MB | Cola máx. pool: 48 | Timeouts pool: 0 | Lag event loop p99: 36 ms | Incidentes: 5000 -> 6987" source=console
+═════════════════════════════════════════════════════════════════════════════
+  RutaSegura · Resultado de la prueba: ESTRES
+═════════════════════════════════════════════════════════════════════════════
+  Duración total:          604 s
+  VUs máximos:             151
+  Peticiones HTTP:         43872  (72.7 req/s)
+  Iteraciones (+monitor):  10401
+  Tasa de error HTTP:      0.51 %
+  Checks exitosos:         99.65 %
+  Incidentes creados:      1987
+  Tiempos de respuesta        p50       p90       p95       p99       máx
+  ─────────────────────────────────────────────────────────────────────────
+  TODOS (viajeros)           93 ms    620 ms   1019 ms   1582 ms   2064 ms
+  login                      22 ms     28 ms     32 ms     48 ms     56 ms
+  buscar_rutas                1 ms      1 ms      7 ms     39 ms    106 ms
+  detalle_ruta                1 ms      1 ms      5 ms     39 ms    160 ms
+  incidentes_ruta           159 ms   1031 ms   1108 ms   1221 ms   1429 ms
+  eta                       265 ms    395 ms   1501 ms   1889 ms   2064 ms
+  reportar_incidente        197 ms   1071 ms   1155 ms   1269 ms   1414 ms
+  estadisticas               43 ms     73 ms     93 ms    116 ms    373 ms
+  flujo (con pausas)       2226 ms   3391 ms   3774 ms   4464 ms   6116 ms
+  Estado del servidor (muestreado por el monitor)
+  ─────────────────────────────────────────────────────────────────────────
+  Memoria RSS (MB):        último 134  (mín 62, máx 139)
+  Heap usado (MB):         último 67  (mín 6, máx 75)
+  Cola del pool BD:        último 0  (mín 0, máx 42)
+  Timeouts del pool:       último 0  (mín 0, máx 0)
+  Lag event loop p99 (ms): último 36  (mín 0, máx 54.6)
+  Entradas en caché:       último 1244  (mín 0, máx 1244)
+  Umbrales (SLO)
+  ─────────────────────────────────────────────────────────────────────────
+  ✔ CUMPLE     checks{scenario:viajeros}  rate>0.99
+  ✔ CUMPLE     http_req_duration{endpoint:buscar_rutas}  p(95)<300
+  ✔ CUMPLE     http_req_duration{endpoint:detalle_ruta}  p(95)<200
+  ✔ CUMPLE     http_req_duration{endpoint:estadisticas}  p(95)<1500
+  ✔ CUMPLE     http_req_duration{endpoint:login}  p(95)<1000
+  ✔ CUMPLE     http_req_failed{scenario:viajeros}  rate<0.01
+  ✘ NO CUMPLE  http_req_duration{endpoint:eta}  p(95)<1000
+  ✘ NO CUMPLE  http_req_duration{endpoint:incidentes_ruta}  p(95)<500
+  ✘ NO CUMPLE  http_req_duration{endpoint:reportar_incidente}  p(95)<800
+  ✘ NO CUMPLE  http_req_duration{scenario:viajeros}  p(95)<800
+  ✘ NO CUMPLE  http_req_duration{scenario:viajeros}  p(99)<1500
+═════════════════════════════════════════════════════════════════════════════
+time="2026-11-04T04:19:16Z" level=error msg="thresholds on metrics 'http_req_duration{endpoint:eta}, http_req_duration{endpoint:incidentes_ruta}, http_req_duration{endpoint:reportar_incidente}, http_req_duration{scenario:viajeros}' have been crossed"
+codigo de salida k6: 99 | reinicios de la API: 0

@@ -1,0 +1,8 @@
+resultados/*
+!resultados/.gitkeep
+!resultados/*.txt
+!resultados/*.html
+!resultados/*.json
+resultados/*-raw.json
+analisis/consola/humo-antes-de-*.log
+node_modules/

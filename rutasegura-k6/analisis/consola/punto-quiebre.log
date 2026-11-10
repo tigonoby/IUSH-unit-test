@@ -1,0 +1,48 @@
+ Container rutasegura-api Running 
+ Container rutasegura-api Waiting 
+ Container rutasegura-api Healthy 
+ Container rutasegura-k6-k6-run-12ce63a263f2 Creating 
+ Container rutasegura-k6-k6-run-12ce63a263f2 Created 
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: k6/05-punto-quiebre.js
+ web dashboard: http://127.0.0.1:5665
+        output: json (resultados/punto-quiebre-raw.json)
+     scenarios: (100.00%) 2 scenarios, 1002 max VUs, 10m30s max duration (incl. graceful stop):
+              * monitor: 0.20 iterations/s for 10m0s (maxVUs: 1-2, exec: monitorServidor, gracefulStop: 30s)
+              * viajeros: Up to 60.00 iterations/s for 10m0s over 1 stages (maxVUs: 50-1000, gracefulStop: 30s)
+time="2026-11-04T04:55:36Z" level=info msg="Configuración del servidor: {\"poolSize\":5,\"poolTimeoutMs\":2000,\"loginIteraciones\":100000,\"fugaMemoria\":true,\"cacheEstadisticas\":false,\"tasaFallaExterna\":0.02,\"puerto\":3000}" source=console
+time="2026-11-04T05:02:26Z" level=info msg="Memoria RSS: 64 MB -> 137 MB | Cola máx. pool: 101 | Timeouts pool: 257 | Lag event loop p99: 35.6 ms | Incidentes: 5000 -> 6639" source=console
+═════════════════════════════════════════════════════════════════════════════
+  RutaSegura · Resultado de la prueba: PUNTO-QUIEBRE
+═════════════════════════════════════════════════════════════════════════════
+  Duración total:          410 s
+  VUs máximos:             123
+  Peticiones HTTP:         36538  (89.1 req/s)
+  Iteraciones (+monitor):  8564
+  Tasa de error HTTP:      1.19 %
+  Checks exitosos:         98.82 %
+  Incidentes creados:      1639
+  Tiempos de respuesta        p50       p90       p95       p99       máx
+  ─────────────────────────────────────────────────────────────────────────
+  TODOS (viajeros)           90 ms    982 ms   2001 ms   2121 ms   2240 ms
+  flujo (con pausas)        541 ms   2432 ms   3584 ms   4523 ms   6251 ms
+  Estado del servidor (muestreado por el monitor)
+  ─────────────────────────────────────────────────────────────────────────
+  Memoria RSS (MB):        último 137  (mín 63, máx 137)
+  Heap usado (MB):         último 70  (mín 6, máx 75)
+  Cola del pool BD:        último 93  (mín 0, máx 98)
+  Timeouts del pool:       último 217  (mín 0, máx 217)
+  Lag event loop p99 (ms): último 34.8  (mín 0, máx 56.3)
+  Entradas en caché:       último 1226  (mín 0, máx 1226)
+  Umbrales (SLO)
+  ─────────────────────────────────────────────────────────────────────────
+  ✔ CUMPLE     http_req_failed{scenario:viajeros}  rate<0.05
+  ✘ NO CUMPLE  http_req_duration{scenario:viajeros}  p(95)<2000
+═════════════════════════════════════════════════════════════════════════════
+time="2026-11-04T05:02:26Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:viajeros}' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+codigo de salida k6: 99 | reinicios de la API: 0

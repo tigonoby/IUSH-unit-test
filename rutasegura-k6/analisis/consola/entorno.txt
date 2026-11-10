@@ -1,0 +1,9 @@
+Entorno de ejecucion medido el 2026-11-04
+AMD Ryzen 7 7435HS                             
+Nucleos: 8, hilos: 16
+RAM GiB: 23.7
+Microsoft Windows 11 Pro 10.0.26300
+Docker Engine 29.8.0, cliente 29.8.0, linux/6.6.114.1-microsoft-standard-WSL2
+k6 v1.3.0+dirty (commit/5870e99ae8-dirty, go1.25.1, linux/amd64)
+Node v22.23.4 heap_size_limit_MB 259
+Limites del contenedor: NanoCpus=1000000000 Memoria=536870912
