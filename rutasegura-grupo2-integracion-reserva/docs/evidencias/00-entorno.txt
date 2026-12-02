@@ -1,0 +1,65 @@
+Evidencia 00 · Entorno de ejecución – Grupo 2 (ASCAS12)
+Fecha: 2026-12-01 20:10:24 -0500
+Carpeta: rutasegura-base (raíz del repo)
+
+$ (PowerShell) Get-CimInstance Win32_OperatingSystem | Select Caption, Version, OSArchitecture
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26300
+OSArchitecture : 64-bit
+
+$ (PowerShell) Get-CimInstance Win32_Processor | Select Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed
+Name                      : AMD Ryzen 7 7435HS                             
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+MaxClockSpeed             : 3100
+
+$ (PowerShell) Get-CimInstance Win32_ComputerSystem | Select Manufacturer, Model, TotalPhysicalMemory (GB)
+Manufacturer          : LENOVO
+Model                 : 83JC
+TotalPhysicalMemoryGB : 23.69
+
+$ node -v
+v24.13.1
+$ npm -v
+11.10.0
+$ docker --version
+Docker version 29.8.0, build 88096ef
+$ docker compose version
+Docker Compose version v5.5.1
+$ npx jest --version
+29.7.0
+$ node -p "require('nock/package.json').version"
+13.5.6
+$ node -p "require('supertest/package.json').version"
+7.3.2
+$ node -p "require('ts-jest/package.json').version"
+29.4.15
+$ node -p "require('typescript/package.json').version"
+5.9.3
+$ node -p "require('pg/package.json').version"
+8.23.1
+
+$ docker compose ps
+NAME                         IMAGE                 COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+rutasegura-base-api-1        rutasegura-base-api   "docker-entrypoint.s…"   api        22 minutes ago   Up 22 minutes             0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+rutasegura-base-db-1         postgres:16-alpine    "docker-entrypoint.s…"   db         22 minutes ago   Up 22 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+rutasegura-base-pasarela-1   node:22-alpine        "docker-entrypoint.s…"   pasarela   22 minutes ago   Up 22 minutes             0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp
+
+$ curl -s -i http://localhost:3000/salud
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 15
+ETag: W/"f-zEyU8uspYexNXQo+eM6rxYB/Bc0"
+Date: Wed, 02 Dec 2026 01:10:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"estado":"ok"}
+
+$ docker compose exec -T db psql -U ruta -d rutasegura_test -c "SELECT version();"
+                                         version                                          
+------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+

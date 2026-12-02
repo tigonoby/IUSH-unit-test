@@ -1,0 +1,38 @@
+Evidencia 03 · Estado en la BD tras la concurrencia de CD-01 [DEF-01] – Grupo 2 (ASCAS12)
+Fecha: 2026-12-01 20:14:21 -0500
+
+$ npm run db:reset:test
+
+> rutasegura-base@1.0.0 db:reset:test
+> tsx scripts/reset-db-test.ts
+
+Aplicado 01-esquema.sql
+Aplicado 02-datos.sql
+Base lista: postgres://ruta:****@127.0.0.1:5432/rutasegura_test
+
+$ npx tsx docs/evidencias/scripts/reproducir-concurrencia.ts
+Base: postgres://ruta:****@127.0.0.1:5432/rutasegura_test
+Viaje de prueba creado: id=9761; asiento=7; pasarela simulada: aprobado x2, 300 ms
+Dos POST /reservas simultáneos (Promise.all), mismo viaje y mismo asiento...
+Usuario A (regular@rutasegura.test): HTTP 201 {"reservaId":"2e5cc845-6bbe-4965-9ab2-32f7d797f5c1","estado":"CONFIRMADA","valor":114000}
+Usuario B (frecuente@rutasegura.test): HTTP 201 {"reservaId":"1b13e7cc-16a6-47f3-867a-f7614f748320","estado":"CONFIRMADA","valor":102600}
+Cobros recibidos por la pasarela simulada: 2
+##VIAJE_ID=9761
+##ASIENTO=7
+Datos dejados en la base (sin limpiar). Consultas sugeridas:
+  SELECT r.id, r.usuario_id, u.email, r.estado, r.valor FROM reservas r JOIN usuarios u ON u.id = r.usuario_id WHERE r.viaje_id = 9761 AND r.asiento = 7 ORDER BY r.creada_en;
+  SELECT viaje_id, numero, estado, bloqueado_hasta FROM asientos WHERE viaje_id = 9761 AND numero = 7;
+
+$ docker compose exec -T db psql -U ruta -d rutasegura_test -c "SELECT r.id, r.usuario_id, u.email, r.estado, r.valor FROM reservas r JOIN usuarios u ON u.id = r.usuario_id WHERE r.viaje_id = 9761 AND r.asiento = 7 ORDER BY r.creada_en;"
+                  id                  | usuario_id |           email           |   estado   | valor  
+--------------------------------------+------------+---------------------------+------------+--------
+ 2e5cc845-6bbe-4965-9ab2-32f7d797f5c1 |          1 | regular@rutasegura.test   | CONFIRMADA | 114000
+ 1b13e7cc-16a6-47f3-867a-f7614f748320 |          4 | frecuente@rutasegura.test | CONFIRMADA | 102600
+(2 rows)
+
+$ docker compose exec -T db psql -U ruta -d rutasegura_test -c "SELECT viaje_id, numero, estado, bloqueado_hasta FROM asientos WHERE viaje_id = 9761 AND numero = 7;"
+ viaje_id | numero | estado  | bloqueado_hasta 
+----------+--------+---------+-----------------
+     9761 |      7 | VENDIDO | 
+(1 row)
+

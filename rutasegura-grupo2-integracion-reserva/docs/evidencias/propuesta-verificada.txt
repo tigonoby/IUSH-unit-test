@@ -1,0 +1,40 @@
+Verificación de docs/propuesta-correccion.patch – Grupo 2 (ASCAS12)
+Fecha: 2026-12-01 21:01 -0500
+Copia temporal del repositorio con docs/propuesta-correccion.patch aplicado (git apply), fuera del repositorio entregado
+Base: rutasegura_test_b recreada con db/init/01-esquema.sql del patch (incluye el índice reservas_asiento_activo_uk)
+Comando: TEST_DATABASE_URL=postgres://ruta:ruta@127.0.0.1:5432/rutasegura_test_b npx jest tests/integracion/reserva.defectos.test.ts --runInBand --ci --verbose
+
+===== Corrida 1 (salida completa de Jest) =====
+PASS tests/integracion/reserva.defectos.test.ts (9.355 s)
+  Flujo de reserva – defectos y concurrencia (Grupo 2)
+    √ CD-01 [DEF-01] dos usuarios reservan el mismo asiento a la vez con pago aprobado: debe haber un 201 y un 409, una sola reserva activa y un solo cobro (hoy se venden dos veces) (735 ms)
+    √ CD-02 [DEF-02] A paga aprobado y B (50 ms después) es rechazado en el mismo asiento: si hay reserva CONFIRMADA el asiento debe quedar VENDIDO (hoy el rechazo de B lo deja LIBRE y otro usuario lo vuelve a comprar) (501 ms)
+    CD-03 pago aprobado y el notificador falla
+      √ CD-03a la reserva NO se revierte: en BD queda CONFIRMADA y el asiento VENDIDO (169 ms)
+      √ CD-03b [DEF-03] si el correo falla la API debe responder 201 CONFIRMADA (hoy responde 500 y el cliente cree que la compra falló aunque ya se cobró) (150 ms)
+    CD-04 reservar un viaje PROGRAMADO que ya salió
+      √ CD-04a [DEF-04] debe rechazarse con un error de negocio 4xx (hoy calcularTarifa lanza un Error genérico y la API responde 500 "Error interno") (127 ms)
+      √ CD-04b no deja nada en BD: sin reserva, asiento LIBRE y sin cobro (126 ms)
+    CD-05 zona horaria
+      √ CD-05 [DEF-05] viaje un jueves 21:00 hora Colombia: el valor debe ser igual con la API en America/Bogota y en UTC, sin recargo (hoy en UTC getDay() da viernes y cobra +20 %) (3001 ms)
+    CD-06 vacío del flujo: EN_VERIFICACION cuando vence el bloqueo de 10 min
+      √ CD-06 (caracterización) tras el timeout de la pasarela y con el bloqueo vencido, el asiento sigue BLOQUEADO, la reserva sigue EN_VERIFICACION y un tercer usuario recibe 409 (197 ms)
+      √ CD-06 (caracterización, ambigüedad A-01) un error 500 de la pasarela se trata igual que un timeout: reserva EN_VERIFICACION y asiento BLOQUEADO (166 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        9.735 s
+Ran all test suites matching /tests\\integracion\\reserva.defectos.test.ts/i.
+
+===== Corridas 2 a 5 (línea de resumen de Jest de cada una) =====
+Corrida 2 -> Tests:       9 passed, 9 total
+Corrida 3 -> Tests:       9 passed, 9 total
+Corrida 4 -> Tests:       9 passed, 9 total
+Corrida 5 -> Tests:       9 passed, 9 total
+
+===== Regresión: suite completa (npx jest --runInBand --ci) en la misma copia con el patch =====
+PASS tests/integracion/reserva.defectos.test.ts (7.797 s)
+PASS tests/integracion/reserva.flujo.test.ts
+PASS tests/ejemplo.test.ts
+Tests:       31 passed, 31 total

@@ -1,0 +1,209 @@
+Evidencia 02 · Orden aleatorio (actividad 5), semilla 98765 – Grupo 2 (ASCAS12)
+Fecha: 2026-12-01 20:59:06 -0500
+Base: rutasegura_test (sin reset entre corridas: cada prueba limpia y prepara sus propios datos)
+
+$ ORDEN_SEMILLA=98765 npm run test:integracion:aleatorio -- --verbose --seed=98765 --colors=false
+
+> rutasegura-base@1.0.0 test:integracion:aleatorio
+> jest tests/integracion --runInBand --randomize --testSequencer=./tests/integracion/soporte/secuenciador-aleatorio.js --verbose --seed=98765 --colors=false
+
+[secuenciador] semilla=98765 orden=reserva.defectos.test.ts, reserva.flujo.test.ts
+FAIL tests/integracion/reserva.defectos.test.ts (9.865 s)
+  Flujo de reserva – defectos y concurrencia (Grupo 2)
+    × CD-01 [DEF-01] dos usuarios reservan el mismo asiento a la vez con pago aprobado: debe haber un 201 y un 409, una sola reserva activa y un solo cobro (hoy se venden dos veces) (799 ms)
+    × CD-02 [DEF-02] A paga aprobado y B (50 ms después) es rechazado en el mismo asiento: si hay reserva CONFIRMADA el asiento debe quedar VENDIDO (hoy el rechazo de B lo deja LIBRE y otro usuario lo vuelve a comprar) (514 ms)
+    CD-03 pago aprobado y el notificador falla
+      × CD-03b [DEF-03] si el correo falla la API debe responder 201 CONFIRMADA (hoy responde 500 y el cliente cree que la compra falló aunque ya se cobró) (336 ms)
+      √ CD-03a la reserva NO se revierte: en BD queda CONFIRMADA y el asiento VENDIDO (148 ms)
+    CD-05 zona horaria
+      × CD-05 [DEF-05] viaje un jueves 21:00 hora Colombia: el valor debe ser igual con la API en America/Bogota y en UTC, sin recargo (hoy en UTC getDay() da viernes y cobra +20 %) (3438 ms)
+    CD-04 reservar un viaje PROGRAMADO que ya salió
+      √ CD-04b no deja nada en BD: sin reserva, asiento LIBRE y sin cobro (107 ms)
+      × CD-04a [DEF-04] debe rechazarse con un error de negocio 4xx (hoy calcularTarifa lanza un Error genérico y la API responde 500 "Error interno") (116 ms)
+    CD-06 vacío del flujo: EN_VERIFICACION cuando vence el bloqueo de 10 min
+      √ CD-06 (caracterización, ambigüedad A-01) un error 500 de la pasarela se trata igual que un timeout: reserva EN_VERIFICACION y asiento BLOQUEADO (151 ms)
+      √ CD-06 (caracterización) tras el timeout de la pasarela y con el bloqueo vencido, el asiento sigue BLOQUEADO, la reserva sigue EN_VERIFICACION y un tercer usuario recibe 409 (132 ms)
+
+  ● Flujo de reserva – defectos y concurrencia (Grupo 2) › CD-03 pago aprobado y el notificador falla › CD-03b [DEF-03] si el correo falla la API debe responder 201 CONFIRMADA (hoy responde 500 y el cliente cree que la compra falló aunque ya se cobró)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "estado": "CONFIRMADA",
+    -   "status": 201,
+    +   "estado": "Error interno",
+    +   "status": 500,
+      }
+
+      170 |
+      171 |       expect({ status: r.status, estado: r.body.estado ?? r.body.error })
+    > 172 |         .toEqual({ status: 201, estado: 'CONFIRMADA' });
+          |          ^
+      173 |     });
+      174 |   });
+      175 |
+
+      at Object.<anonymous> (tests/integracion/reserva.defectos.test.ts:172:10)
+
+  ● Flujo de reserva – defectos y concurrencia (Grupo 2) › CD-05 zona horaria › CD-05 [DEF-05] viaje un jueves 21:00 hora Colombia: el valor debe ser igual con la API en America/Bogota y en UTC, sin recargo (hoy en UTC getDay() da viernes y cobra +20 %)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -3,14 +3,14 @@
+          "201 CONFIRMADA",
+          "201 CONFIRMADA",
+        ],
+        "salida": "2026-12-03 21:00:00-05",
+        "valorBogota": 95000,
+    -   "valorUtc": 95000,
+    +   "valorUtc": 114000,
+        "valoresEnBd": Array [
+    -     95000,
+          95000,
+    +     114000,
+        ],
+        "zonas": Array [
+          "America/Bogota",
+          "UTC",
+        ],
+
+      297 |         valoresEnBd: valoresEnBd.rows.map((f) => f.valor),
+      298 |       };
+    > 299 |       expect(resumen).toEqual({
+          |                       ^
+      300 |         salida,
+      301 |         zonas: ['America/Bogota', 'UTC'],
+      302 |         respuestas: ['201 CONFIRMADA', '201 CONFIRMADA'],
+
+      at Object.<anonymous> (tests/integracion/reserva.defectos.test.ts:299:23)
+
+  ● Flujo de reserva – defectos y concurrencia (Grupo 2) › CD-04 reservar un viaje PROGRAMADO que ya salió › CD-04a [DEF-04] debe rechazarse con un error de negocio 4xx (hoy calcularTarifa lanza un Error genérico y la API responde 500 "Error interno")
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "error": StringNotMatching /^Error interno$/,
+    -   "es4xx": true,
+    +   "error": "Error interno",
+    +   "es4xx": false,
+        "status": 500,
+      }
+
+      194 |         es4xx: r.status >= 400 && r.status < 500,
+      195 |         error: r.body.error,
+    > 196 |       }).toEqual({
+          |          ^
+      197 |         status: r.status,
+      198 |         es4xx: true,
+      199 |         error: expect.not.stringMatching(/^Error interno$/),
+
+      at Object.<anonymous> (tests/integracion/reserva.defectos.test.ts:196:10)
+
+  ● Flujo de reserva – defectos y concurrencia (Grupo 2) › CD-01 [DEF-01] dos usuarios reservan el mismo asiento a la vez con pago aprobado: debe haber un 201 y un 409, una sola reserva activa y un solo cobro (hoy se venden dos veces)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "cobrosRecibidosPorLaPasarela": 1,
+    +   "cobrosRecibidosPorLaPasarela": 2,
+        "codigosHttp": Array [
+    +     201,
+          201,
+    -     409,
+        ],
+        "estadoAsiento": "VENDIDO",
+    -   "reservasActivasEnBd": 1,
+    -   "respuestasConfirmadas": 1,
+    +   "reservasActivasEnBd": 2,
+    +   "respuestasConfirmadas": 2,
+      }
+
+      86 |       estadoAsiento: asiento.estado,
+      87 |     };
+    > 88 |     expect(resumen).toEqual({
+         |                     ^
+      89 |       codigosHttp: [201, 409],
+      90 |       respuestasConfirmadas: 1,
+      91 |       reservasActivasEnBd: 1,
+
+      at Object.<anonymous> (tests/integracion/reserva.defectos.test.ts:88:21)
+
+  ● Flujo de reserva – defectos y concurrencia (Grupo 2) › CD-02 [DEF-02] A paga aprobado y B (50 ms después) es rechazado en el mismo asiento: si hay reserva CONFIRMADA el asiento debe quedar VENDIDO (hoy el rechazo de B lo deja LIBRE y otro usuario lo vuelve a comprar)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "asientoTrasLaCarrera": "VENDIDO",
+    +   "asientoTrasLaCarrera": "LIBRE",
+        "bNoQuedaConfirmada": true,
+    -   "cobrosAlTercerUsuario": 0,
+    -   "codigoTercerUsuario": 409,
+    -   "reservasConfirmadasEnBd": 1,
+    +   "cobrosAlTercerUsuario": 1,
+    +   "codigoTercerUsuario": 201,
+    +   "reservasConfirmadasEnBd": 2,
+        "respuestaA": "201 CONFIRMADA",
+      }
+
+      127 |       cobrosAlTercerUsuario: cobrosC.length,
+      128 |     };
+    > 129 |     expect(resumen).toEqual({
+          |                     ^
+      130 |       respuestaA: '201 CONFIRMADA',
+      131 |       bNoQuedaConfirmada: true,
+      132 |       asientoTrasLaCarrera: 'VENDIDO', // invariante: reserva CONFIRMADA => asiento VENDIDO
+
+      at Object.<anonymous> (tests/integracion/reserva.defectos.test.ts:129:21)
+
+PASS tests/integracion/reserva.flujo.test.ts
+  Flujo de reserva: viaje no reservable
+    √ CI-07 · viaje inexistente → 404, 0 reservas y sin cobro (155 ms)
+    √ CI-08 · viaje CANCELADO → 404, asiento intacto y 0 reservas (94 ms)
+  Flujo de reserva: asiento no disponible
+    √ CI-05 · asiento ya VENDIDO por una compra previa → 409 y sin segundo cobro (176 ms)
+    √ CI-09 · asiento 41 no existe en el viaje → 409 y 0 reservas (98 ms)
+    √ CI-06 · asiento BLOQUEADO por una reserva EN_VERIFICACION → 409 y sin reserva nueva (124 ms)
+    √ CI-09 · asiento 0 no existe en el viaje → 409 y 0 reservas (105 ms)
+  Flujo de reserva: validaciones de entrada
+    √ CI-11 · tarjeta numérica → 400, BD sin cambios y sin cobro (86 ms)
+    √ CI-11 · con esquema distinto a Bearer → 401, BD sin cambios y sin cobro (93 ms)
+    √ CI-11 · sin tarjeta → 400, BD sin cambios y sin cobro (83 ms)
+    √ CI-11 · sin cabecera Authorization → 401, BD sin cambios y sin cobro (84 ms)
+    √ CI-11 · con token inválido → 401, BD sin cambios y sin cobro (91 ms)
+    √ CI-11 · viajeId como texto → 400, BD sin cambios y sin cobro (82 ms)
+    √ CI-11 · asiento decimal → 400, BD sin cambios y sin cobro (81 ms)
+    √ CI-11 · cuerpo vacío → 400, BD sin cambios y sin cobro (112 ms)
+  Flujo de reserva: consulta de la reserva persistida
+    √ CI-12 · GET /reservas/:id devuelve lo que quedó en BD; otro cliente recibe 403 (157 ms)
+    √ CI-12 · GET /reservas/:id de una reserva EN_VERIFICACION refleja ese estado de la BD (104 ms)
+  Flujo de reserva: reutilización del asiento liberado
+    √ CI-10 · asiento liberado por pago rechazado lo compra otro usuario → 1 RECHAZADA + 1 CONFIRMADA (177 ms)
+  Flujo de reserva: los 4 comportamientos de la pasarela
+    √ CI-01 · pago aprobado → reserva CONFIRMADA y asiento VENDIDO en BD (127 ms)
+    √ CI-03 · pago timeout → reserva EN_VERIFICACION y asiento BLOQUEADO en BD (103 ms)
+    √ CI-04 (A-01, no especificado) · pago error500 → reserva EN_VERIFICACION y asiento BLOQUEADO en BD (126 ms)
+    √ CI-02 · pago rechazado → reserva RECHAZADA y asiento LIBRE en BD (125 ms)
+
+Seed:        98765
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       5 failed, 25 passed, 30 total
+Snapshots:   0 total
+Time:        13.459 s
+Ran all test suites matching /tests\\integracion/i.
+
+(código de salida de npm: 1)

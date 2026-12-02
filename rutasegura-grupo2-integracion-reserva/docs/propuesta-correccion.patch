@@ -1,0 +1,104 @@
+diff --git a/db/init/01-esquema.sql b/db/init/01-esquema.sql
+index e1401bf..1b423ac 100644
+--- a/db/init/01-esquema.sql
++++ b/db/init/01-esquema.sql
+@@ -45,6 +45,10 @@ CREATE TABLE reservas (
+   FOREIGN KEY (viaje_id, asiento) REFERENCES asientos(viaje_id, numero)
+ );
+ 
++-- Respaldo en BD: un asiento no puede tener dos reservas vivas al mismo tiempo.
++CREATE UNIQUE INDEX reservas_asiento_activo_uk ON reservas (viaje_id, asiento)
++  WHERE estado IN ('PENDIENTE', 'CONFIRMADA', 'EN_VERIFICACION');
++
+ CREATE TABLE reembolsos (
+   id              SERIAL PRIMARY KEY,
+   reserva_id      UUID NOT NULL REFERENCES reservas(id),
+diff --git a/src/dominio/tarifas.ts b/src/dominio/tarifas.ts
+index 2844593..102334a 100644
+--- a/src/dominio/tarifas.ts
++++ b/src/dominio/tarifas.ts
+@@ -1,5 +1,13 @@
+ export type TipoCliente = 'REGULAR' | 'ESTUDIANTE' | 'ADULTO_MAYOR' | 'FRECUENTE';
+ 
++const DIAS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
++const formatoDiaColombia = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', weekday: 'short' });
++
++/** Día de la semana (0 = domingo) en hora de Colombia, sin importar la zona horaria del servidor. */
++function diaSemanaColombia(fecha: Date): number {
++  return DIAS.indexOf(formatoDiaColombia.format(fecha));
++}
++
+ export function calcularTarifa(base: number, tipo: TipoCliente, edad: number,
+     fechaViaje: Date, cupon?: string, hoy: Date = new Date()): number {
+   if (base <= 0) throw new Error('Tarifa base inválida');
+@@ -9,7 +17,7 @@ export function calcularTarifa(base: number, tipo: TipoCliente, edad: number,
+   if (tipo === 'ESTUDIANTE' && edad <= 25) total *= 0.85;
+   else if (tipo === 'ADULTO_MAYOR' && edad > 62) total *= 0.70;
+   else if (tipo === 'FRECUENTE') total *= 0.90;
+-  const dia = fechaViaje.getDay();
++  const dia = diaSemanaColombia(fechaViaje);
+   if (dia === 5 || dia === 0) total *= 1.20;   // viernes y domingo
+   if (dias >= 15) total *= 0.95;               // compra anticipada
+   if (cupon === 'RUTA10') total -= 10000;
+diff --git a/src/repositorios/asientosRepo.ts b/src/repositorios/asientosRepo.ts
+index 41230f5..4084814 100644
+--- a/src/repositorios/asientosRepo.ts
++++ b/src/repositorios/asientosRepo.ts
+@@ -5,17 +5,14 @@ export type EstadoAsiento = 'LIBRE' | 'BLOQUEADO' | 'VENDIDO';
+ export class AsientosRepo {
+   /** Bloquea el asiento por 10 minutos. Devuelve false si el asiento no existe o no está libre. */
+   async bloquear(db: Db, viajeId: number, numero: number): Promise<boolean> {
+-    const actual = await db.query(
+-      'SELECT estado FROM asientos WHERE viaje_id = $1 AND numero = $2',
+-      [viajeId, numero],
+-    );
+-    if (actual.rowCount === 0 || actual.rows[0].estado !== 'LIBRE') return false;
+-    await db.query(
++    // Verificar y bloquear en una sola sentencia. Si otra transacción tiene la fila, PostgreSQL
++    // espera su COMMIT, vuelve a evaluar estado = 'LIBRE' con el valor nuevo y no toca nada.
++    const r = await db.query(
+       `UPDATE asientos SET estado = 'BLOQUEADO', bloqueado_hasta = now() + interval '10 minutes'
+-       WHERE viaje_id = $1 AND numero = $2`,
++       WHERE viaje_id = $1 AND numero = $2 AND estado = 'LIBRE'`,
+       [viajeId, numero],
+     );
+-    return true;
++    return r.rowCount === 1;
+   }
+ 
+   async actualizarEstado(db: Db, viajeId: number, numero: number, estado: EstadoAsiento): Promise<void> {
+diff --git a/src/servicios/reservaService.ts b/src/servicios/reservaService.ts
+index 5dd920a..e3d8f35 100644
+--- a/src/servicios/reservaService.ts
++++ b/src/servicios/reservaService.ts
+@@ -33,12 +33,13 @@ export class ReservaService {
+       await client.query('BEGIN');
+ 
+       const viaje = await client.query(
+-        `SELECT v.fecha_salida, r.tarifa_base
++        `SELECT v.fecha_salida, r.tarifa_base, v.fecha_salida <= now() AS ya_salio
+          FROM viajes v JOIN rutas r ON r.id = v.ruta_id
+          WHERE v.id = $1 AND v.estado = 'PROGRAMADO'`,
+         [s.viajeId],
+       );
+       if (viaje.rowCount === 0) throw new ErrorNegocio(404, 'Viaje no encontrado');
++      if (viaje.rows[0].ya_salio) throw new ErrorNegocio(409, 'El viaje ya salió; no se puede reservar');
+ 
+       const usuario = await client.query('SELECT tipo, fecha_nacimiento FROM usuarios WHERE id = $1', [s.usuarioId]);
+       if (usuario.rowCount === 0) throw new ErrorNegocio(404, 'Usuario no encontrado');
+@@ -87,8 +88,14 @@ export class ReservaService {
+     }
+ 
+     // 5. Notificar
++    // Si el correo falla NO se revierte: el pago ya se cobró y la reserva quedó confirmada.
++    // Se registra el fallo para reintentar el envío y se responde normalmente.
+     if (resultado.estado === 'CONFIRMADA') {
+-      await this.notificador.enviarConfirmacion(resultado.reservaId);
++      try {
++        await this.notificador.enviarConfirmacion(resultado.reservaId);
++      } catch (e) {
++        console.error(`[notificador] Falló la confirmación de la reserva ${resultado.reservaId}; queda pendiente de reintento`, e);
++      }
+     }
+     return resultado;
+   }

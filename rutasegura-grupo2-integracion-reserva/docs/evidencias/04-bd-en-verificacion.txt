@@ -1,0 +1,38 @@
+Evidencia 04 · Estado en la BD del vacío EN_VERIFICACION con bloqueo vencido (DEF-07 / CD-06) – Grupo 2 (ASCAS12)
+Fecha: 2026-12-01 20:14:54 -0500
+
+$ npm run db:reset:test
+
+> rutasegura-base@1.0.0 db:reset:test
+> tsx scripts/reset-db-test.ts
+
+Aplicado 01-esquema.sql
+Aplicado 02-datos.sql
+Base lista: postgres://ruta:****@127.0.0.1:5432/rutasegura_test
+
+$ npx tsx docs/evidencias/scripts/reproducir-en-verificacion.ts
+Base: postgres://ruta:****@127.0.0.1:5432/rutasegura_test
+Viaje de prueba creado: id=9761; asiento=30
+1) Usuario A (regular@rutasegura.test), pasarela sin respuesta (timeout): HTTP 201 {"reservaId":"77930be9-9682-4a72-9079-e8fbf811c2fd","estado":"EN_VERIFICACION","valor":114000}
+   Asiento justo después: {"estado":"BLOQUEADO","bloqueado_hasta":"2026-12-02T01:25:16.152Z","seg_restantes":600}
+2) Simulamos el vencimiento: UPDATE asientos SET bloqueado_hasta = now() - interval '1 minute'
+3) Usuario C (estudiante@rutasegura.test) intenta el mismo asiento con pago aprobado: HTTP 409 {"error":"El asiento no está disponible"}
+   Cobros recibidos por la pasarela para C: 0
+##VIAJE_ID=9761
+##ASIENTO=30
+Datos dejados en la base (sin limpiar). Consultas sugeridas:
+  SELECT r.id, r.usuario_id, u.email, r.estado, r.valor FROM reservas r JOIN usuarios u ON u.id = r.usuario_id WHERE r.viaje_id = 9761 AND r.asiento = 30 ORDER BY r.creada_en;
+  SELECT viaje_id, numero, estado, bloqueado_hasta, now() AS ahora, bloqueado_hasta < now() AS bloqueo_vencido FROM asientos WHERE viaje_id = 9761 AND numero = 30;
+
+$ docker compose exec -T db psql -U ruta -d rutasegura_test -c "SELECT r.id, r.usuario_id, u.email, r.estado, r.valor FROM reservas r JOIN usuarios u ON u.id = r.usuario_id WHERE r.viaje_id = 9761 AND r.asiento = 30 ORDER BY r.creada_en;"
+                  id                  | usuario_id |          email          |     estado      | valor  
+--------------------------------------+------------+-------------------------+-----------------+--------
+ 77930be9-9682-4a72-9079-e8fbf811c2fd |          1 | regular@rutasegura.test | EN_VERIFICACION | 114000
+(1 row)
+
+$ docker compose exec -T db psql -U ruta -d rutasegura_test -c "SELECT viaje_id, numero, estado, bloqueado_hasta, now() AS ahora, bloqueado_hasta < now() AS bloqueo_vencido FROM asientos WHERE viaje_id = 9761 AND numero = 30;"
+ viaje_id | numero |  estado   |       bloqueado_hasta        |             ahora             | bloqueo_vencido 
+----------+--------+-----------+------------------------------+-------------------------------+-----------------
+     9761 |     30 | BLOQUEADO | 2026-12-02 01:14:16.17963+00 | 2026-12-02 01:15:17.802719+00 | t
+(1 row)
+
